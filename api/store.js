@@ -5,6 +5,7 @@ export const get=async(k,d=null)=>{const v=await r(['GET',k]);return v?JSON.pars
 export const set=(k,v)=>r(['SET',k,JSON.stringify(v)]);
 export const incr=k=>r(['INCR',k]);
 export const SITE=()=>process.env.SITE_URL||'https://nocture-alpha.vercel.app';
+export async function notifyAdmin(text,path){for(const a of ADMINS)await tg('sendMessage',{chat_id:a,text,reply_markup:{inline_keyboard:[[{text:'Открыть',url:SITE()+'/admin.html'+(path?'#'+path:'')}]]}})}
 export async function mail(to,subject,text){const k=process.env.RESEND_API_KEY;if(!k||!to)return;try{await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+k,'content-type':'application/json'},body:JSON.stringify({from:process.env.MAIL_FROM||'HOOD <onboarding@resend.dev>',to:[to],subject,text})})}catch(e){}}
 export const ADMINS=(process.env.ADMIN_IDS||'').split(',').map(Number).filter(Boolean);
 export const ST={new:'Новый',acc:'Принят',ship:'Отправлен',done:'Выполнен',cx:'Отменён'};
@@ -19,6 +20,7 @@ export const products=async()=>{let p=await get('products');if(!p){p=SEED;await 
 export const tg=(m,b)=>fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/${m}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(x=>x.json()).catch(()=>({}));
 // смена статуса заказа: возвращает остатки при отмене и пишет клиенту в бота
 export async function restock(before,after){
+ if(!(await cfg()).tgNotify)return;
  const subs=await get('notify',{});let ch=false;
  for(const p of after){const b=before.find(x=>x.id===p.id);
   if(b&&b.qty<=0&&p.qty>0&&subs[p.id]&&subs[p.id].length){
@@ -56,11 +58,11 @@ export async function setStatus(id,s){
   await undoDisc(o)}
  const was=o.st;o.st=s;await set('orders',os);
  const txt=`Заказ №${id}: ${ST[s]}`;
- if(o.uid)await tg('sendMessage',{chat_id:o.uid,text:txt});
- if(o.web&&o.web.email)await mail(o.web.email,`HOOD: заказ №${id}`,`${txt}\n\nСтраница заказа: ${SITE()}/order.html?id=${id}&key=${o.web.key}`);
+ const TN=!!(await cfg()).tgNotify;
+ if(o.uid&&TN)await tg('sendMessage',{chat_id:o.uid,text:txt});
  if(s==='done'&&was!=='done'&&o.uid){
   const L=await get('loy:'+o.uid,{c:0,used:-1});L.c++;await set('loy:'+o.uid,L);const li=await loyInfo(o.uid);
-  if(li.on)await tg('sendMessage',{chat_id:o.uid,text:li.elig?`Спасибо за заказ! Твой следующий заказ со скидкой ${li.pct}%.`:`Спасибо за заказ! До заказа со скидкой ${li.pct}% осталось: ${li.left}.`});
+  if(li.on&&TN)await tg('sendMessage',{chat_id:o.uid,text:li.elig?`Спасибо за заказ! Твой следующий заказ со скидкой ${li.pct}%.`:`Спасибо за заказ! До заказа со скидкой ${li.pct}% осталось: ${li.left}.`});
   const rf=await get('ref:'+o.uid),first=!os.some(x=>x.uid===o.uid&&x.st==='done'&&x.id!==o.id);
   if(rf&&rf.by&&!rf.paid&&first){const c=await cfg(),rp=+c.refPct||0;rf.paid=1;await set('ref:'+o.uid,rf);
    if(rp>0){await set('refcr:'+rf.by,(+(await get('refcr:'+rf.by,0))||0)+1);await tg('sendMessage',{chat_id:rf.by,text:`Твой друг получил первый заказ. Тебе скидка ${rp}% на следующий заказ.`})}}}
@@ -80,16 +82,16 @@ export function calcStats(os,usersCount){
  return{today:sum(today),d7:sum(ago(6)),d30:sum(ago(29)),all,avg:all.n?r2(all.rev/all.n):0,cancelled:os.length-ok.length,done:os.filter(o=>o.st==='done').length,customers:ids.length,returning:ids.filter(k=>cust[k]>1).length,users:usersCount,series,top:srt(prod,'q').slice(0,8).map(x=>({...x,rev:r2(x.rev)})),brands:srt(br,'rev').map(x=>({...x,rev:r2(x.rev)})),places:Object.entries(pl).map(([p,n])=>({p,n})).sort((a,b)=>b.n-a.n),hours:Object.entries(hr).map(([h,n])=>({h,n})).sort((a,b)=>a.h<b.h?-1:1),disc:dc,saved:r2(saved)}}
 // ===== расписание выдачи =====
 export const raw=r;
-export const DEFCFG={open:'12:00',close:'22:00',step:30,cap:3,days:3,places:['Hauptbahnhof (Hbf)','Ostbahnhof'],loyEvery:5,loyPct:10,refPct:10,botShop:false,geo:['48.1402,11.5586','48.1274,11.6043']};
+export const DEFCFG={open:'12:00',close:'22:00',step:30,cap:3,days:3,places:['Hauptbahnhof (Hbf)','Ostbahnhof'],loyEvery:5,loyPct:10,refPct:10,botShop:false,delivery:false,dFee:5,dFree:0,dMin:0,dOpen:'14:00',dClose:'22:00',dNote:'Доставка по Мюнхену',tgNotify:false,geo:['48.1402,11.5586','48.1274,11.6043']};
 export const cfg=async()=>({...DEFCFG,...(await get('cfg',{}))});
 export const berlin=(d=new Date())=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).map(x=>[x.type,x.value]));return{date:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}};
 export const addDays=(date,n)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const toMin=s=>{const[h,m]=s.split(':');return +h*60+ +m};
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
-export async function slots(date){
+export async function slots(date,hrs){
  const c=await cfg(),n=berlin(),os=await get('orders',[]),out=[];
  if(date<n.date)return out;
- for(let m=toMin(c.open);m<=toMin(c.close);m+=+c.step||30){
+ for(let m=toMin((hrs||c).open);m<=toMin((hrs||c).close);m+=+c.step||30){
   if(date===n.date&&m<n.min+30)continue;
   const used=os.filter(o=>o.st!=='cx'&&o.slot&&o.slot.date===date&&o.slot.time===hm(m)).length;
   if(used<c.cap)out.push(hm(m))}

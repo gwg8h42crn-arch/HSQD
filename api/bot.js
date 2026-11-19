@@ -15,15 +15,15 @@ async function card(chat,p,rows,q,full){const u=imgUrl(p);
  if(u)return tg('sendPhoto',{chat_id:chat,photo:u,caption:cardTx(p,full),parse_mode:'HTML',reply_markup:kb(rows)});
  return q&&!q.message.photo?edit(q,cardTx(p,full),rows):send(chat,cardTx(p,full),rows)}
 const prodRows=p=>{const r=[];if(p.qty>0)r.push([B('В корзину','add:'+p.id)]);else r.push([B('Сообщить, когда будет','ntf:'+p.id)]);r.push([B('←','cat:'+p.brand),B('Корзина','cart')]);return r};
-let SHOP=false,HOME='';const HOME_SHOP='<b>HOOD · München</b>\nВыбирай, назначай время и место — забираешь без лишних слов.',HOME_SITE='<b>HOOD · München</b>\nЗаказы оформляются на сайте. Здесь приходят подтверждения, напоминания и статусы заказов.';
-const menu=()=>SHOP?[[B('Каталог','cat')],[B('Корзина','cart'),B('Мои заказы','my')],[B('Повторить заказ','rep')],[B('Пригласить друга','inv')],[B('Часы и места','info'),{text:'Менеджер',url:'https://t.me/'+(process.env.MANAGER||'telegram')}]]:[[{text:'Открыть сайт',url:'https://'+HOST}],[B('Мои заказы','my')],[B('Пригласить друга','inv')],[B('Часы и места','info'),{text:'Менеджер',url:'https://t.me/'+(process.env.MANAGER||'telegram')}]];
+let SHOP=false,HOME='';const HOME_SHOP='<b>HOOD · München</b>\nВыбирай, назначай время и место — забираешь без лишних слов.',HOME_SITE='<b>HOOD · München</b>\nЗаказы оформляются на сайте. Здесь можно пригласить друга и получить скидку.';
+const menu=()=>SHOP?[[B('Каталог','cat')],[B('Корзина','cart'),B('Мои заказы','my')],[B('Повторить заказ','rep')],[B('Пригласить друга','inv')],[B('Часы и места','info'),{text:'Менеджер',url:'https://t.me/'+(process.env.MANAGER||'telegram')}]]:[[{text:'Открыть сайт',url:'https://'+HOST}],[B('Пригласить друга','inv')]];
 const dayLabel=(d,t)=>d===t?'Сегодня':d===addDays(t,1)?'Завтра':new Date(d+'T12:00:00Z').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'numeric',timeZone:'UTC'});
 const nextBtns=o=>{const i=o.id;return o.st==='new'?[[B('Принять',`os:${i}:acc`),B('Отмена',`os:${i}:cx`)]]:o.st==='acc'?[[B('Передан',`os:${i}:ship`),B('Отмена',`os:${i}:cx`)]]:o.st==='ship'?[[B('Выполнен',`os:${i}:done`)]]:[]};
 const orderTxt=o=>`<b>Заказ №${o.id}</b> · ${o.uid?`<a href="tg://user?id=${o.uid}">${esc(o.u)}</a>`:`${esc(o.u)} · ${esc(o.web.contact)}${o.web.email?' · '+esc(o.web.email):''} (сайт)`}\n${o.items.map(i=>`• ${esc(i.n)} × ${i.q}`).join('\n')}${o.pct?`\nСкидка ${o.pct}%`:''}\nСумма: ${fmt(o.t)} €\nМесто: ${esc(o.slot.place)}\nВремя: ${o.slot.date.split('-').reverse().slice(0,2).join('.')} в ${o.slot.time}\n${ST[o.st]}`;
 
 export default async function h(req,res){
  if(req.headers['x-telegram-bot-api-secret-token']!==process.env.WEBHOOK_SECRET)return res.status(403).end();
- HOST=req.headers.host;try{SHOP=!!(await cfg()).botShop}catch(e){}
+ HOST=req.headers.host;SHOP=false;
  HOME=SHOP?HOME_SHOP:HOME_SITE;
  try{const u=req.body;if(u.message)await onMsg(u.message);if(u.callback_query)await onCb(u.callback_query)}catch(e){console.error(e)}
  res.status(200).send('ok')}
@@ -49,10 +49,7 @@ async function checkout(q,date,time){
   for(const p of P)if(p.qty<=2&&items.some(i=>i.id===p.id))await send(a,`Заканчивается: ${esc(p.brand)} ${esc(p.name)} — осталось ${p.qty}`)}
  return edit(q,`<b>Заказ №${oid} принят!</b>\n\nМесто: ${esc(place)}\nВремя: ${date.split('-').reverse().slice(0,2).join('.')} в ${time}${pct?`\nСкидка ${pct}% (было ${fmt(sub)} €)`:''}\nСумма: ${fmt(t)} €\n\nПодтверждение придёт сюда.`,menu())}
 
-async function adminMenu(id,q){
- const tx='<b>Админ-панель</b>\n\n<code>/add БРЕНД|liq|Название|Описание|цена|кол-во</code> — новый товар (liq / snus). Отправь это <b>подписью к фото</b>, и товар создастся сразу с фото.\n<code>/send текст</code> — рассылка всем клиентам',
- rows=[[B('Товары, фото и остатки','ap')],[B('Активные заказы','ao'),B('Статистика','ast')],[B('Часы и места','acfg')]];
- return q?edit(q,tx,rows):send(id,tx,rows)}
+async function adminMenu(id,q){const rows=[[{text:'Открыть админку',url:'https://'+HOST+'/admin.html'}]];return q?edit(q,'Админка',rows):send(id,'Админка',rows)}
 
 async function saveCfg(f){const C=(await get('cfg',{}));f(C);await set('cfg',C)}
 async function newProduct(str,img){
@@ -65,10 +62,11 @@ async function dl(fileId){const f=await tg('getFile',{file_id:fileId});if(!f.ok)
  const r=await fetch(`https://api.telegram.org/file/bot${process.env.BOT_TOKEN}/${f.result.file_path}`);return 'data:image/jpeg;base64,'+Buffer.from(await r.arrayBuffer()).toString('base64')}
 
 async function subN(id,pid){const nt=await get('notify',{});nt[pid]=[...new Set([...(nt[pid]||[]),id])];await set('notify',nt)}
-async function botName(){let n=await get('botname');if(!n){const r=await tg('getMe');n=r.ok?r.result.username:null;if(n)await set('botname',n)}return n}
+async function botName(){let n=await get('botname');if(!n){const r=await tg('getMe',{});n=r.ok?r.result.username:(process.env.BOT_USERNAME||null);if(n)await set('botname',n)}return n}
 async function invite(id,q){const cf=await cfg(),rp=+cf.refPct||0;
  if(!rp){const t0='Программа приглашений сейчас выключена.';return q?edit(q,t0,[[B('← Назад','home')]]):send(id,t0,menu())}
- const bn=await botName(),link=`https://t.me/${bn}?start=r${id}`,fl=await get('refl:'+id,[]);let paid=0;for(const f of fl){const r=await get('ref:'+f);if(r&&r.paid)paid++}
+ const bn=await botName();if(!bn){const t1='Не удалось получить ссылку. Попробуй позже.';return q?edit(q,t1,[[B('← Назад','home')]]):send(id,t1,menu())}
+ const link=`https://t.me/${bn}?start=r${id}`,fl=await get('refl:'+id,[]);let paid=0;for(const f of fl){const r=await get('ref:'+f);if(r&&r.paid)paid++}
  const cr=+(await get('refcr:'+id,0))||0,
  tx=`<b>Пригласи друга</b>\n\nОтправь другу свою ссылку. Он получит скидку ${rp}% на первый заказ, а ты скидку ${rp}% на следующий, когда он получит свой первый заказ.\n\n<code>${link}</code>\n\nПриглашено: ${fl.length}\nСделали заказ: ${paid}\nДоступных скидок: ${cr}`,
  rows=[[{text:'Отправить другу',url:`https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('Заходи в HOOD München, для тебя скидка на первый заказ')}`}],[B('← Назад','home')]];
@@ -100,7 +98,7 @@ async function onMsg(m){
  if(adm){
   if(t==='/admin')return adminMenu(id);
   if(t.startsWith('/add ')){const n=await newProduct(t.slice(5));return send(id,n?'Добавлено: '+esc(n):'Формат: <code>/add HQD|liq|Grape Mint|Описание|10|8</code>')}
-  if(t.startsWith('/send ')){let n=0;for(const u of us){const r=await tg('sendMessage',{chat_id:u,text:t.slice(6)});if(r.ok)n++}return send(id,`Отправлено: ${n}`)}
+  if(t.startsWith('/send ')){return send(id,'Рассылка отключена');let n=0;for(const u of us){const r=await tg('sendMessage',{chat_id:u,text:t.slice(6)});if(r.ok)n++}return send(id,`Отправлено: ${n}`)}
   if(t.startsWith('/hours ')){const x=t.match(/(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/);if(!x)return send(id,'Формат: <code>/hours 12:00-22:00</code>');
    await saveCfg(C=>{C.open=x[1].padStart(5,'0');C.close=x[2].padStart(5,'0')});return send(id,`Часы: ${x[1]}–${x[2]}`)}
   if(t.startsWith('/places ')){const pl=t.slice(8).split('|').map(s=>s.trim()).filter(Boolean);if(!pl.length)return;await saveCfg(C=>{C.places=pl});return send(id,'Места:\n'+pl.map(x=>'• '+esc(x)).join('\n'))}

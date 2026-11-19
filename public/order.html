@@ -22,12 +22,11 @@ p.n{color:var(--m);font-size:13px;line-height:1.6;margin-top:14px;font-family:'I
 var q=new URLSearchParams(location.search),ID=q.get('id'),KEY=q.get('key'),BOT='your_shop_bot',$=function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fm(n){n=Math.round(n*100)/100;return n%1?n.toFixed(2):String(n)}
-var STEPS=[['new','Принят'],['acc','Подтверждён'],['ship','Передан'],['done','Выполнен']];
-function draw(o){var i=STEPS.map(function(s){return s[0]}).indexOf(o.st),cx=o.st==='cx';
+function STP(o){var d=o.method==='delivery';return[['new','Принят'],['acc','Подтверждён'],['ship',d?'В пути':'Передан'],['done',d?'Доставлен':'Выполнен']]}
+function draw(o){var i=STP(o).map(function(s){return s[0]}).indexOf(o.st),cx=o.st==='cx';
  var h='<div class="eb">заказ</div><h1>№'+o.id+'</h1>';
- h+=cx?'<div class="cx">Заказ отменён</div>':'<div class="stt">'+STEPS.map(function(s,k){return '<div class="'+(k<=i?'on':'')+'"><i></i>'+s[1]+'</div>'}).join('')+'</div>';
- h+='<div class="card">'+o.items.map(function(x){return '<div class="row"><b>'+esc(x.n)+'</b><span>× '+x.q+'</span></div>'}).join('')+'<div class="row"><span>Место</span><b>'+esc(o.slot.place)+'</b></div><div class="row"><span>Время</span><b>'+o.slot.date.split('-').reverse().slice(0,2).join('.')+' в '+esc(o.slot.time)+'</b></div>'+(o.pct?'<div class="row"><span>Скидка</span><b>'+o.pct+'%</b></div>':'')+'<div class="tot"><span>К оплате</span><span>'+fm(o.t)+' €</span></div></div>';
- if(!o.linked&&!cx)h+='<a class="btn" target="_blank" rel="noopener" href="https://t.me/'+BOT+'?start=o'+o.id+'_'+KEY+'">Получать статусы в Telegram</a>';
+ h+=cx?'<div class="cx">Заказ отменён</div>':'<div class="stt">'+STP(o).map(function(s,k){return '<div class="'+(k<=i?'on':'')+'"><i></i>'+s[1]+'</div>'}).join('')+'</div>';
+ h+='<div class="card">'+o.items.map(function(x){return '<div class="row"><b>'+esc(x.n)+'</b><span>× '+x.q+'</span></div>'}).join('')+''+(o.method==='delivery'?'<div class="row"><span>Адрес</span><b>'+esc(o.addr)+'</b></div>':'<div class="row"><span>Место</span><b>'+esc(o.slot.place)+'</b></div>')+'<div class="row"><span>Время</span><b>'+o.slot.date.split('-').reverse().slice(0,2).join('.')+' в '+esc(o.slot.time)+'</b></div>'+(o.fee?'<div class="row"><span>Доставка</span><b>'+fm(o.fee)+' €</b></div>':'')+(o.pct?'<div class="row"><span>Скидка</span><b>'+o.pct+'%</b></div>':'')+'<div class="tot"><span>К оплате</span><span>'+fm(o.t)+' €</span></div></div>';
  if(o.st==='new'||o.st==='acc')h+='<button class="btn d" onclick="cancel()">Отменить заказ</button>';
  h+='<a class="btn p" href="/">В магазин</a><p class="n">Оплата при получении. Страница обновляется сама.</p>';$('v').innerHTML=h}
 function load(){fetch('/api/order?id='+encodeURIComponent(ID)+'&key='+encodeURIComponent(KEY)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(draw).catch(function(){$('v').innerHTML='<div class="cx">Заказ не найден. Проверь ссылку.</div><a class="btn p" href="/">В магазин</a>'})}
