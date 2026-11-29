@@ -211,13 +211,13 @@ footer{text-align:center;padding:70px 16px 40px;color:var(--m);font-size:13px;bo
 .xm .logo{position:relative}.xm .logo:before{content:"";position:absolute;left:-10px;top:-15px;width:32px;height:28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M4 28C8 8 24 2 34 20L36 28Z' fill='%23ff2d95'/%3E%3Crect x='1' y='26' width='38' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='35' cy='20' r='5' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-14deg)}
 #ny{display:block;color:#bfe6ff}
 @property --fr{syntax:'<length>';initial-value:0px;inherits:false}
-.frost{display:none;position:absolute;inset:0;z-index:6;pointer-events:none;background:url(/frost.webp) center/100% 100% no-repeat;opacity:.9;
+.frost{display:none;position:absolute;inset:0;z-index:6;pointer-events:none;background:url(/frost.webp) center/100% 100% no-repeat;opacity:.55;
  -webkit-mask-image:radial-gradient(circle at var(--fx,50%) var(--fy,40%),#000 calc(var(--fr) - 90px),transparent var(--fr));mask-image:radial-gradient(circle at var(--fx,50%) var(--fy,40%),#000 calc(var(--fr) - 90px),transparent var(--fr));
- filter:drop-shadow(0 0 3px #bfe8ff) drop-shadow(0 0 9px #7fc8ff66);transition:--fr 1s ease-in;mix-blend-mode:screen}
+ filter:drop-shadow(0 0 2px #bfe8ffaa);transition:--fr .9s ease-in;mix-blend-mode:screen}
 .xm .frost{display:block}.card.fl .frost{transform:scaleX(-1)}
-.xm .card:hover .frost,.xm .card.frz .frost{--fr:1100px;transition:--fr 1.5s cubic-bezier(.15,.6,.25,1)}
+.xm .card:hover .frost,.xm .card.frz .frost{--fr:620px;transition:--fr 2.2s cubic-bezier(.15,.6,.25,1)}
 .xm .card:hover:after{background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(190,232,255,.2),transparent 70%)}
-.frost.mf{opacity:.75;--fr:0px;animation:frm 2.6s cubic-bezier(.15,.6,.25,1) .25s forwards}@keyframes frm{to{--fr:1500px}}
+.frost.mf{opacity:.45;--fr:0px;animation:frm 3.2s cubic-bezier(.15,.6,.25,1) .4s forwards}@keyframes frm{to{--fr:1100px}}
 @media(prefers-reduced-motion:reduce){.frost{transition:none}}
 </style></head><body class="xm">
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -472,7 +472,7 @@ function bonus(){var a=[];if(C.loyEvery>0&&C.loyPct>0)a.push(['Каждый '+C.
 // ---- иней на стекле карточек ----
 var HC=null;document.addEventListener('pointerover',function(e){var c=e.target.closest&&e.target.closest('.card');
  if(c&&c!==HC){HC=c;var r=c.getBoundingClientRect(),f=c.querySelector('.frost');if(f){f.style.setProperty('--fx',(e.clientX-r.left)+'px');f.style.setProperty('--fy',(e.clientY-r.top)+'px')}
-  if(e.pointerType==='touch'){c.classList.add('frz');setTimeout(function(){c.classList.remove('frz')},3400)}}else if(!c)HC=null});
+  if(e.pointerType==='touch'){c.classList.add('frz');setTimeout(function(){c.classList.remove('frz')},2600)}}else if(!c)HC=null});
 // ---- гирлянда ----
 function garland(){var el=$('garl');if(!el)return;var W=Math.max(innerWidth,320),seg=W<700?96:150,n=Math.ceil(W/seg),d='M0 6',b='',i,k,cols=['#ff2d95','#19f0ff','#ffd24a','#8a5cff','#b8ff3c'];
  for(i=0;i<n;i++)d+='Q'+(i*seg+seg/2)+' 40 '+((i+1)*seg)+' 6';
