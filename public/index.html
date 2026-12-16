@@ -219,6 +219,7 @@ footer{text-align:center;padding:70px 16px 40px;color:var(--m);font-size:13px;bo
 .xm .card:hover:after{background:radial-gradient(260px circle at var(--mx,50%) var(--my,0%),rgba(190,232,255,.2),transparent 70%)}
 .frost.mf{opacity:.45;--fr:0px;animation:frm 3.2s cubic-bezier(.15,.6,.25,1) .4s forwards}@keyframes frm{to{--fr:1100px}}
 @media(prefers-reduced-motion:reduce){.frost{transition:none}}
+.ordtx{border:1px solid var(--ln);background:#0b0a12;padding:14px;margin:12px 0;font-family:var(--mo);font-size:13px;line-height:1.7}
 </style></head><body class="xm">
 <svg width="0" height="0" style="position:absolute"><defs>
 <filter id="rip" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.004 0.07" numOctaves="2" seed="4" result="n"><animate attributeName="baseFrequency" dur="8s" values="0.004 0.07;0.007 0.11;0.004 0.07" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="16"/></filter>
@@ -315,7 +316,7 @@ function bar(){var n=0,t=0;P.forEach(function(p){if(cart[p.id]){n+=cart[p.id];t+
 var MTH='<div class="mth"><div class="on"><b>Выдача</b><small>время и место на выбор</small></div><div class="off"><b>Доставка</b><small>скоро</small></div></div>';
 function drawCart(){var h='<h3>Корзина</h3>',t=0,ids=[];$('sh').dataset.m='c';P.forEach(function(p){var n=cart[p.id];if(!n)return;t+=n*p.eur;ids.push(p.id+'x'+n);h+='<div class="ci"><div class="t">'+esc(p.name)+'<small>'+esc(p.brand)+' · '+p.eur+' €</small></div><div class="stp"><button onclick="chg('+p.id+',-1)">−</button><b>'+n+'</b><button onclick="chg('+p.id+',1)">+</button></div></div>'});
  if(!ids.length){$('sh').innerHTML='<h3>Корзина</h3><p class="lead">Пока пусто</p><button class="btn" onclick="closeOv()">К каталогу</button>';return}
- $('sh').innerHTML=h+'<div class="tot"><span>Итого</span><span>'+t+' €</span></div><button class="btn p" onclick="openCheckout()">Оформить заказ</button><p class="lead" style="text-align:center;margin:12px auto 0;font-size:12px;font-family:var(--mo)">Точку и время выберешь на следующем шаге ('+esc(C.open)+'–'+esc(C.close)+')</p>'+(C.loyEvery>0&&C.loyPct>0?'<p class="lead" style="text-align:center;margin:8px auto 0;font-size:12px;font-family:var(--mo);color:var(--lim)">Бонус: каждый '+C.loyEvery+'-й заказ со скидкой '+C.loyPct+'%</p>':'')}
+ $('sh').innerHTML=h+'<div class="tot"><span>Итого</span><span>'+t+' €</span></div><button class="btn p" onclick="orderGo()">Заказать</button><p class="lead" style="text-align:center;margin:12px auto 0;font-size:12px;font-family:var(--mo)">'+(C.orderMode==='site'?'Точку и время выберешь на следующем шаге ('+esc(C.open)+'–'+esc(C.close)+')':'Заказ откроется в личных сообщениях менеджера в Telegram')+'</p>'+(C.loyEvery>0&&C.loyPct>0?'<p class="lead" style="text-align:center;margin:8px auto 0;font-size:12px;font-family:var(--mo);color:var(--lim)">Бонус: каждый '+C.loyEvery+'-й заказ со скидкой '+C.loyPct+'%</p>':'')}
 function lastOrd(){try{var l=JSON.parse(localStorage.lo||'null');if(l)return '<a class="btn" style="margin-top:10px" href="/order.html?id='+l.id+'&key='+l.key+'">Мой последний заказ</a>'}catch(e){}return ''}
 function openCart(){drawCart();var l=lastOrd();if(l)$('sh').insertAdjacentHTML('beforeend',l);$('ov').classList.add('open')}function closeOv(){$('ov').classList.remove('open')}
 function srt(a){return a.filter(function(p){return p.qty>0}).concat(a.filter(function(p){return p.qty<=0}))}
@@ -449,6 +450,16 @@ function submitCK(){if(CK.busy)return;var h=$('hp');
   try{localStorage.lo=JSON.stringify({id:x.d.id,key:x.d.key});localStorage.ck=JSON.stringify({c:CK.c})}catch(e){}
   cart={};sv();bar();list();CK.done=x.d;renderCK();$('sh').scrollTop=0}).catch(function(){CK.busy=false;CK.err='Нет связи, попробуй ещё раз';renderCK()})}
 function renderDone(){var d=CK.done;$('sh').innerHTML='<h3>Заказ №'+d.id+' принят</h3><p class="lead">Менеджер подтвердит заказ. Статус можно смотреть на странице заказа.</p><div class="tot"><span>К оплате при получении</span><span>'+fm(d.total)+' €</span></div><a class="btn p" href="/order.html?id='+d.id+'&key='+d.key+'">Страница заказа</a>'+'<button class="btn" onclick="closeOv()">Закрыть</button>'}
+// ---- заказ в личку менеджеру ----
+var MS=null;
+function mgrName(){return String(C.manager||MGR||'').replace('@','')}
+function orderText(){var t=(C.orderIntro||'Здравствуйте! Хочу заказать:')+'\n',sum=0,i=0;P.forEach(function(p){var n=cart[p.id];if(n){i++;sum+=n*p.eur;t+=i+'. '+p.brand+' '+p.name+' × '+n+' — '+fm(n*p.eur)+' €\n'}});return t+'Итого: '+fm(sum)+' €'}
+function orderGo(){if(C.orderMode==='site')openCheckout();else sendMgr()}
+function sendMgr(){if(!cItems().length)return;var tx=orderText(),url='https://t.me/'+mgrName()+'?text='+encodeURIComponent(tx);MS={url:url,tx:tx};$('sh').dataset.m='m';window.open(url,'_blank');mgrDone()}
+function mgrDone(){$('sh').innerHTML='<h3>Заказ готов</h3><p class="lead">Открыл чат с менеджером. Нажми «Отправить» в Telegram, чтобы заказ ушёл.</p><div class="ordtx">'+esc(MS.tx).replace(/\n/g,'<br>')+'</div><a class="btn p" target="_blank" rel="noopener" href="'+MS.url+'">Открыть чат ещё раз</a><button class="btn" onclick="copyOrd()">Скопировать текст</button><button class="btn" onclick="clearCart()">Очистить корзину</button>'}
+function copyOrd(){try{navigator.clipboard.writeText(MS.tx)}catch(e){}}
+function clearCart(){cart={};sv();bar();list();closeOv()}
+function applyMode(){var s=C.orderMode==='site',t=$('tgb');if(s){t.textContent='Приведи друга';t.href='https://t.me/'+BOT+'?start=invite'}else{t.textContent='Написать менеджеру';t.href='https://t.me/'+mgrName()}$('mg').href='https://t.me/'+mgrName();$('mg').textContent='@'+mgrName()}
 // ---- карта точек выдачи ----
 var MAP=null,MKI={},MAPV=false,GEO={hbf:[48.1402,11.5586],ost:[48.1274,11.6043]};
 function geoOf(x,i){var g=(C.geo||[])[i];if(g&&/^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(g)){var a=g.split(',');return[+a[0],+a[1]]}var n=x.toLowerCase();if(/hauptbahnhof|hbf/.test(n))return GEO.hbf;if(/ostbahnhof|\bost\b/.test(n))return GEO.ost;return null}
@@ -465,7 +476,7 @@ function mapRefresh(){if(MAPV)drawMap()}
 function focusPl(i){var m=MKI[i];if(!m||!MAP)return true;MAP.flyTo(m.getLatLng(),15,{duration:1.2});setTimeout(function(){m.openPopup()},1200);$('map').scrollIntoView({behavior:'smooth',block:'center'});return false}
 new IntersectionObserver(function(es){if(es[0].isIntersecting&&!MAPV){MAPV=true;drawMap()}},{rootMargin:'200px'}).observe($('where'));
 // ---- бонусы ----
-function bonus(){var a=[];if(C.loyEvery>0&&C.loyPct>0)a.push(['Каждый '+C.loyEvery+'-й заказ','Скидка '+C.loyPct+'% на каждый '+C.loyEvery+'-й выполненный заказ.']);
+function bonus(){applyMode();var a=[];if(C.orderMode!=='site'){$('bonus').style.display='none';return}if(C.loyEvery>0&&C.loyPct>0)a.push(['Каждый '+C.loyEvery+'-й заказ','Скидка '+C.loyPct+'% на каждый '+C.loyEvery+'-й выполненный заказ.']);
  if(C.refPct>0){a.push(['Другу: '+C.refPct+'%','Друг по твоей ссылке получает скидку '+C.refPct+'% на первый заказ.']);a.push(['Тебе: '+C.refPct+'%','Когда друг получит первый заказ, у тебя скидка '+C.refPct+'% на следующий.'])}
  $('bns').innerHTML=a.map(function(r,i){return '<div class="step rv"><b>0'+(i+1)+'</b><h3>'+esc(r[0])+'</h3><p>'+esc(r[1])+'</p></div>'}).join('');
  $('bonus').style.display=a.length?'':'none';$('invb').style.display=C.refPct>0?'inline-block':'none';$('invb').href='https://t.me/'+BOT+'?start=invite';watch()}
