@@ -359,8 +359,8 @@ function colOk(n,st){n=n.toLowerCase();if(/black/.test(n))return st.dk>=.45;if(/
 async function fillPhotos(){const e=$('#imr'),norm=t=>String(t).toLowerCase().replace(/[^a-z0-9а-яё]/g,'');
 const todo=RAW.map(r=>[r,Object.keys(PHOTO_MAP).find(k=>norm(k)==norm(r.n))]).filter(x=>x[1]);
 if(!todo.length){e.innerHTML='<div class="bn y" style="margin-top:10px">Не нашёл позиции для фото</div>';return}
-let ok=0,bad=[];for(let i=0;i<todo.length;i++){const [r,k]=todo[i];e.innerHTML=`<div class="bn y" style="margin-top:10px">Фото ${i+1} из ${todo.length}: ${esc(r.n)}</div>`;let done=false;
-for(const u of PHOTO_MAP[k]){try{const bl=await imgFromUrl(u),c=await cutout(bl);if(!colOk(r.n,c.st))continue;if(await sv({save:{...r,k:r.k||slugOf(r),c:c.color},image:c.url})){done=true;break}}catch(x){}}
+let ok=0,bad=[];const CC={};window.onbeforeunload=null;for(let i=0;i<todo.length;i++){const [r0,k]=todo[i],r=RAW.find(x=>(x.k||slugOf(x))==(r0.k||slugOf(r0)))||r0;e.innerHTML=`<div class="bn y" style="margin-top:10px">Фото ${i+1} из ${todo.length}: ${esc(r.n)}. Не закрывай приложение до конца</div>`;let done=false;
+for(const u of PHOTO_MAP[k]){try{let c=CC[u];if(!c){c=await cutout(await imgFromUrl(u));CC[u]=c}if(!colOk(r.n,c.st))continue;if(await sv({save:{...r,k:r.k||slugOf(r),c:c.color},image:c.url})){done=true;break}}catch(x){}}
 done?ok++:bad.push(r.n)}
 e.innerHTML=`<div class="bn ${bad.length?'y':'g'}" style="margin-top:10px">Фото обновлены: ${ok}${bad.length?'. Не нашлось: '+bad.map(esc).join(', '):''}</div>`;if(ok)setTimeout(()=>location.reload(),2500)}
 async function impShop(){const e=$('#imr'),u=$('#imu').value.trim();if(!u)return;e.innerHTML='<div class="bn y" style="margin-top:10px">Импортирую, подожди до 30 секунд...</div>';let r;try{r=await fetch('/api/importshop',{method:'POST',headers:{'Content-Type':'application/json','x-init':TG&&TG.initData||''},body:JSON.stringify({url:u,seed:window.PRODUCTS})}).then(x=>x.json())}catch(x){r={error:'Нет связи'}}
