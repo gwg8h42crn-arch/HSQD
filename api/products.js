@@ -4,6 +4,8 @@ const slug=p=>(p.b+'-'+p.n).toLowerCase().replace(/[^a-z0-9а-яё]+/g,'-');
 async function h(req,res){
 const u=L.auth(req),adm=!!(u&&L.isAdmin(u.id));
 if(req.method=='GET'){let ps=null,err;try{ps=await L.get('products');if(ps)ps.forEach(p=>{if(!p.k||p.k=='undefined'){p.k=slug(p);if(p.u&&p.i)delete p.u}})}catch(e){err=e.message}if(ps&&L.U&&!err){try{if(!(await L.get('migr15'))){const seen=new Map();ps=ps.filter(p=>{const k=nk(p);const o=seen.get(k);if(o){if(!o.u&&!o.i&&(p.u||p.i)){o.u=p.u;o.i=p.i}return false}seen.set(k,p);return true});ps.forEach(p=>{p.p=15});await L.set('products',ps);await L.set('migr15',1)}}catch(e){}}
+if(ps&&L.U&&!err){try{if(!(await L.get('migcat1'))){const CAT=require('./catalog.js'),by=new Map(ps.map(p=>[nk(p),p]));
+ps=CAT.map(c=>{const o=by.get(nk(c));if(o){o.p=15;if(!c.v)o.v='';return o}return{k:slug(c),b:c.b,n:c.n,p:15,s:3,v:c.v,h:0}});await L.set('products',ps);await L.set('migcat1',1)}}catch(e){}}
 return res.json({products:ps,admin:adm,db:!!L.U&&!err,error:err})}
 if(!adm)return res.status(403).json({error:'Нет доступа (ваш Telegram ID не указан в ADMIN_IDS)'});
 if(!L.U)return res.status(500).json({error:'Не подключена база Upstash Redis'});
