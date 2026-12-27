@@ -1,5 +1,6 @@
 const crypto=require('crypto');
-const T=process.env.BOT_TOKEN,U=process.env.UPSTASH_REDIS_REST_URL||process.env.KV_REST_API_URL,K=process.env.UPSTASH_REDIS_REST_TOKEN||process.env.KV_REST_API_TOKEN;
+const E=process.env,F=re=>E[Object.keys(E).find(k=>re.test(k)&&E[k])];
+const T=E.BOT_TOKEN,U=F(/REST_API_URL$/)||E.UPSTASH_REDIS_REST_URL,K=F(/REST_API_TOKEN$/)||E.UPSTASH_REDIS_REST_TOKEN;
 const ADMINS=(process.env.ADMIN_IDS||'').split(',').map(x=>x.trim()).filter(Boolean);
 const isAdmin=i=>ADMINS.includes(String(i));
 const PFX=process.env.KEY_PREFIX||'hood:';
