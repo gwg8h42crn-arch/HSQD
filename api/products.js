@@ -2,7 +2,7 @@ const L=require('./_lib');
 const slug=p=>(p.b+'-'+p.n).toLowerCase().replace(/[^a-z0-9а-яё]+/g,'-');
 async function h(req,res){
 const u=L.auth(req),adm=!!(u&&L.isAdmin(u.id));
-if(req.method=='GET'){let ps=null,err;try{ps=await L.get('products')}catch(e){err=e.message}return res.json({products:ps,admin:adm,db:!!L.U&&!err,error:err})}
+if(req.method=='GET'){let ps=null,err;try{ps=await L.get('products');if(ps)ps.forEach(p=>{if(!p.k||p.k=='undefined'){p.k=slug(p);if(p.u&&p.i)delete p.u}})}catch(e){err=e.message}return res.json({products:ps,admin:adm,db:!!L.U&&!err,error:err})}
 if(!adm)return res.status(403).json({error:'Нет доступа (ваш Telegram ID не указан в ADMIN_IDS)'});
 if(!L.U)return res.status(500).json({error:'Не подключена база Upstash Redis'});
 const b=req.body||{};let ps=(await L.get('products'))||b.seed||[];
