@@ -2,7 +2,7 @@
 const L=require('./_lib');
 const BAD=/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.|\[|.*\.local$)/i;
 const slug=p=>(p.b+'-'+p.n).toLowerCase().replace(/[^a-z0-9а-яё]+/g,'-');
-const key=p=>(String(p.b)+'|'+String(p.n)).toLowerCase().replace(/\s+/g,' ').trim();
+const key=p=>String(p.b||'').toLowerCase().replace(/[^a-z0-9а-яё]/g,'')+'|'+String(p.n||'').toLowerCase().replace(/[^a-z0-9а-яё]/g,'');
 module.exports=async(req,res)=>{res.setHeader('Cache-Control','no-store');
 try{const u=L.auth(req);if(!u||!L.isAdmin(u.id))return res.status(403).json({error:'Нет доступа'});
  if(!L.U)return res.status(500).json({error:'Не подключена база Upstash Redis'});
@@ -18,7 +18,7 @@ try{const u=L.auth(req);if(!u||!L.isAdmin(u.id))return res.status(403).json({err
  try{await L.redis(['DEL','img:undefined'])}catch(e){}
  const have=new Map(mine.map(p=>[key(p),p]));let added=0,imgs=0,skipped=0,fail=0,why='';const todo=[];
  for(const x of src.slice(0,400)){if(!x||!x.n)continue;const k=key(x);let p=have.get(k);
-  if(!p){p={k:x.k||slug(x),b:String(x.b||'ELFLIQ').slice(0,24).toUpperCase(),n:String(x.n).slice(0,60),p:+x.p||13,v:String(x.v==null?'':x.v).slice(0,12),h:x.h?1:0,s:3};if(/^#[0-9a-f]{6}$/i.test(x.c||''))p.c=x.c;
+  if(!p){p={k:x.k||slug(x),b:String(x.b||'ELFLIQ').slice(0,24).toUpperCase(),n:String(x.n).slice(0,60),p:+x.p||15,v:String(x.v==null?'':x.v).slice(0,12),h:x.h?1:0,s:3};if(/^#[0-9a-f]{6}$/i.test(x.c||''))p.c=x.c;
    if(typeof x.i=='string'&&/^[\w.-]{1,60}\.webp$/.test(x.i))p.i=x.i;
    if(mine.some(q=>q.k==p.k))p.k=p.k+'-'+Date.now().toString(36)+added;mine.push(p);have.set(k,p);added++}
   else skipped++;

@@ -1,8 +1,10 @@
 const L=require('./_lib');
+const nk=p=>String(p.b||'').toLowerCase().replace(/[^a-z0-9а-яё]/g,'')+'|'+String(p.n||'').toLowerCase().replace(/[^a-z0-9а-яё]/g,'');
 const slug=p=>(p.b+'-'+p.n).toLowerCase().replace(/[^a-z0-9а-яё]+/g,'-');
 async function h(req,res){
 const u=L.auth(req),adm=!!(u&&L.isAdmin(u.id));
-if(req.method=='GET'){let ps=null,err;try{ps=await L.get('products');if(ps)ps.forEach(p=>{if(!p.k||p.k=='undefined'){p.k=slug(p);if(p.u&&p.i)delete p.u}})}catch(e){err=e.message}return res.json({products:ps,admin:adm,db:!!L.U&&!err,error:err})}
+if(req.method=='GET'){let ps=null,err;try{ps=await L.get('products');if(ps)ps.forEach(p=>{if(!p.k||p.k=='undefined'){p.k=slug(p);if(p.u&&p.i)delete p.u}})}catch(e){err=e.message}if(ps&&L.U&&!err){try{if(!(await L.get('migr15'))){const seen=new Map();ps=ps.filter(p=>{const k=nk(p);const o=seen.get(k);if(o){if(!o.u&&!o.i&&(p.u||p.i)){o.u=p.u;o.i=p.i}return false}seen.set(k,p);return true});ps.forEach(p=>{p.p=15});await L.set('products',ps);await L.set('migr15',1)}}catch(e){}}
+return res.json({products:ps,admin:adm,db:!!L.U&&!err,error:err})}
 if(!adm)return res.status(403).json({error:'Нет доступа (ваш Telegram ID не указан в ADMIN_IDS)'});
 if(!L.U)return res.status(500).json({error:'Не подключена база Upstash Redis'});
 const b=req.body||{};let ps=(await L.get('products'))||b.seed||[];
@@ -16,7 +18,7 @@ else if(+x.p>0)p.p=+x.p;
 p.s=Math.max(0,Math.floor(+x.s)||0)}
 (Array.isArray(b.zero)?b.zero:[]).forEach(k=>{const p=ps.find(q=>q.k==k);if(p)p.s=0})}
 else if(b.save){const x=b.save;let p=x.k&&ps.find(q=>q.k==x.k);if(!p){p={k:'n'+Date.now().toString(36)};ps.push(p)}
-Object.assign(p,{b:String(x.b||'').slice(0,20).toUpperCase()||'ELFLIQ',n:String(x.n||'').slice(0,60),s:Math.max(0,Math.floor(+x.s)||0),p:+x.p||13,v:String(x.v==null?'':x.v).slice(0,12),h:x.h?1:0});
+Object.assign(p,{b:String(x.b||'').slice(0,20).toUpperCase()||'ELFLIQ',n:String(x.n||'').slice(0,60),s:Math.max(0,Math.floor(+x.s)||0),p:+x.p||15,v:String(x.v==null?'':x.v).slice(0,12),h:x.h?1:0});
 if(/^#[0-9a-f]{6}$/i.test(x.c||''))p.c=x.c;
 if(b.image&&String(b.image).length<950000&&/^data:image\/(png|webp);base64,/.test(b.image)){await L.redis(['SET','img:'+p.k,b.image]);p.u=Date.now()}}
 await L.set('products',ps);
