@@ -98,8 +98,14 @@ body.ny #v{padding-top:30px}.hero:after{content:"";position:absolute;right:-60px
 .cdw .cb small{font:700 9px var(--fb);letter-spacing:1.5px;color:var(--mu)}
 .cdw .cs{flex:1;text-align:center;font:800 34px/1.1 var(--ff);letter-spacing:2px;color:var(--vi2);padding:8px 0;background:#0c0b12;border:1px solid var(--vi);border-radius:10px}
 .xb{display:flex;gap:8px;margin-top:12px}
-.xb button{flex:1;border:1px solid var(--ln);background:var(--pn2);color:var(--tx);border-radius:10px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font:800 21px var(--ff);letter-spacing:1px;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 #000}
+.xb button{flex:1;min-width:0;border:1px solid var(--ln);background:var(--pn2);color:var(--tx);border-radius:10px;padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;font:800 17px var(--ff);letter-spacing:.5px;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 #000}
 .xb svg{width:28px;height:28px;color:var(--vi2)}
+.mvt{display:flex;gap:6px;margin:6px 0 14px}.mvt button{flex:1;min-width:0;border:1px solid var(--ln);background:var(--pn2);color:var(--tx);border-radius:10px;padding:8px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:2px 2px 0 #000}
+.mvt b{font:800 17px var(--ff);letter-spacing:.5px}.mvt small{font:700 10px var(--fb);color:var(--mu);text-transform:uppercase}.mvt .on{background:var(--vi);border-color:var(--vi2)}.mvt .on small{color:#fff}.mvt .dn small{color:#b6ff5c}.mvt .lk{opacity:.45}
+.mvb{background:var(--pn2);border:1px solid var(--ln);border-radius:16px;padding:14px;box-shadow:4px 4px 0 #000;margin-bottom:14px}.mvh{font:800 30px var(--ff);margin:0 0 10px;letter-spacing:1px;text-transform:uppercase}.mvs{width:100%;display:block;max-height:300px}
+.mvg{background:#0c0b12;border-radius:12px;overflow:hidden;margin-bottom:12px}.mvp{font:600 14px var(--fb);color:var(--mu);text-align:center;margin:0 0 6px}.bb{cursor:pointer;transform-box:fill-box;transform-origin:50% 0}
+.scw{position:relative;width:280px;max-width:100%;height:140px;margin:0 auto 12px;border-radius:12px;overflow:hidden}.scp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0c0b12;font:800 56px var(--ff);color:var(--vi2)}.scw canvas{position:absolute;inset:0;touch-action:none}
+.xb button{position:relative}.nw{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#ff4fa3;animation:nwp 1.2s infinite}@keyframes nwp{50%{transform:scale(1.7);opacity:.5}}
 .xs{padding-top:58px}
 .xk{display:block;font:800 12px var(--fb);letter-spacing:3px;color:var(--vi2)}
 .xs h1{font:800 60px/.9 var(--ff);text-transform:uppercase;margin:6px 0 8px}
@@ -317,7 +323,7 @@ async function applyPU(){let ok=0;const pu=PU;for(let i=0;i<pu.length;i++){const
 /* ===== НОВЫЙ ГОД HOOD ===== */
 const XHC=['#8a63ff','#ff4fa3','#3de0ff','#ffb23d','#efece6'],XSC=['#8a63ff','#b6ff5c','#ff4fa3','#3de0ff','#ffb23d','#efece6','#ff6b5b','#7c8cff'];
 const XSG=['M13 2 5 14h6l-1 8 8-12h-6z','M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z','M3 8l4 4 5-7 5 7 4-4v11H3z','M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z','M6 4h12l4 6-10 11L2 10z','M9 8h6v13H9zM10 3h4v5h-4z','M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'];
-const XI={can:svg_('<path d="M8 9h8v12H8zM9 5h6v4H9zM16 13h4M18 10v6"/>'),box:svg_('<path d="M3 9h18v11H3zM2 5h20v4H2zM12 5v15"/>'),lock:svg_('<path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>')};
+const XI={mv:svg_('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),can:svg_('<path d="M8 9h8v12H8zM9 5h6v4H9zM16 13h4M18 10v6"/>'),box:svg_('<path d="M3 9h18v11H3zM2 5h20v4H2zM12 5v15"/>'),lock:svg_('<path d="M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>')};
 let XH=null,XHM='',XHo=0,xcol=0,XHds='';
 const xnow=()=>Date.now()+XHo;
 const xapi=b=>fetch('/api/xh',{cache:'no-store',method:b?'POST':'GET',headers:{'Content-Type':'application/json','x-init':TG&&TG.initData||''},body:b?JSON.stringify(b):undefined}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok&&!j.error)j.error='Ошибка';return j}).catch(()=>({error:'Нет связи'}));
@@ -330,16 +336,71 @@ function cdHtml(){const ds=dropSt(),p=x=>String(x).padStart(2,'0');if(ds=='close
  return[[d,'ДН'],[h,'ЧАС'],[m,'МИН'],[sc,'СЕК']].map(([v,l])=>`<div class="cb"><b>${p(v)}</b><small>${l}</small></div>`).join('')}
 function xhTick(){if(!XH)return;const ds=dropSt();if(ds!=XHds){XHds=ds;if(tab=='home')render();if(window.xsh=='drop'&&$('#sh').classList.contains('on'))xhDrop();return}document.querySelectorAll('.cdw').forEach(e=>e.innerHTML=cdHtml())}
 setInterval(xhTick,1000);
-function xhHome(){if(!XH)return'';return`<div class="xh"><div class="xtp"><b>NEW YEAR</b><span>${XH.test?'ТЕСТ · ТОЛЬКО АДМИНЫ':'MÜNCHEN 2027'}</span></div><div class="xt1">Ночной дроп<br>31.12 → 00:00</div><div class="cdw" onclick="xhDrop()">${cdHtml()}</div><div class="xb"><button onclick="xhWall()">${XI.can}<span>Стена</span></button><button onclick="xhBox()">${XI.box}<span>Лут-бокс</span></button><button onclick="xhDrop()">${XI.lock}<span>Дроп</span></button></div></div>`}
+function xhHome(){if(!XH)return'';return`<div class="xh"><div class="xtp"><b>NEW YEAR</b><span>${XH.test?'ТЕСТ · ТОЛЬКО АДМИНЫ':'MÜNCHEN 2027'}</span></div><div class="xt1">Ночной дроп<br>31.12 → 00:00</div><div class="cdw" onclick="xhDrop()">${cdHtml()}</div><div class="xb"><button onclick="xhWall()">${XI.can}<span>Стена</span></button><button onclick="xhBox()">${XI.box}<span>Лут-бокс</span></button><button onclick="xhDrop()">${XI.lock}<span>Дроп</span></button><button onclick="mvOpen()">${XI.mv}<span>Движ</span>${XH.mvDay>=1&&XH.mvDay<=5&&!(XH.mv&&XH.mv[XH.mvDay])?'<i class="nw"></i>':''}</button></div></div>`}
 function xhOpen(h){const s=$('#sh');s.style.background='#12111a';s.innerHTML=`<button class="ic x" onclick="closeP()">${IC.x}</button><div class="xs">${h}</div>`;$('#ov').classList.add('on');s.classList.add('on')}
 const tagH=t=>`<span class="tg" style="--c:${XHC[t.c]||XHC[0]};transform:rotate(${t.a}deg);font-size:${34+(t.i.charCodeAt(0)%4)*5}px">${esc(t.t)}${XH.admin?`<u onclick="xhDel('${t.i}')">×</u>`:''}</span>`;
 function xhWall(){window.xsh='wall';const W=XH.wall||[];xhOpen(`<small class="xk">HOOD · СТЕНА</small><h1>Граффити-стена</h1><p class="xp">Оставь свой тег на стене района. Один тег в день, до 18 символов.</p><div class="wall">${W.map(tagH).join('')||'<div class="we">Стена пока чистая. Будь первым.</div>'}</div>${XH.closed?`<div class="bn r">${XH.closed}</div>`:XH.tagDone?'<div class="bn g">Твой тег сегодня уже на стене. Завтра можно оставить новый.</div>':`<div class="tgin"><input id="xtg" maxlength="18" placeholder="ТВОЙ ТЕГ" autocomplete="off"><div class="sws">${XHC.map((c,i)=>`<i class="sw${i==xcol?' on':''}" style="background:${c}" onclick="xcol=${i};document.querySelectorAll('.sw').forEach((e,j)=>e.classList.toggle('on',j==${i}))"></i>`).join('')}</div><button class="btn" onclick="xhTag()">Нарисовать</button></div>`}`)}
 async function xhTag(){const r=await xapi({tag:$('#xtg').value,c:xcol});if(r.error)return toast(r.error);XH.wall=[r.tag,...XH.wall];if(!r.preview)XH.tagDone=true;toast(r.preview?'Тест: тег не сохранён':'Тег на стене');xhWall()}
+const MVN=['Снежок','Клешня','Ёлочные шары','Петарда','Скретч'],MVD=['28.12','29.12','30.12','31.12','01.01'],MVC=['#8a63ff','#ff4fa3','#3de0ff','#ffb23d','#b6ff5c'],MVB=['Бросить','Тянуть','','Поджечь','Взять карточку'];
+let mvSel=1,mvBusy=0;
+const an=(e,k,ms,o)=>e.animate(k,Object.assign({duration:ms,fill:'forwards',easing:'ease-in-out'},o||{})).finished.catch(()=>0);
+const slp=ms=>new Promise(z=>setTimeout(z,ms));
+const mvLbl=t=>['ПУСТО','СТИКЕР','-5%','-10%','-15%'][t];
+function mvTabs(){const T=XH.mvDay;return`<div class="mvt">${[1,2,3,4,5].map(i=>{const dn=XH.mv&&XH.mv[i],lk=!XH.test&&i>T;return`<button class="${i==mvSel?'on ':''}${dn?'dn ':''}${lk?'lk':''}" onclick="mvPick(${i})"><b>${MVD[i-1]}</b><small>${dn?'готово':lk?'скоро':i==T?'сегодня':XH.test?'тест':'прошёл'}</small></button>`}).join('')}</div>`}
+function mvPick(i){if(mvBusy)return;mvOpen(i)}
+function mvScene(d){
+ const cp=[45,98,150,202,255].map((x,i)=>`<g transform="translate(${x},222)"><g id="cp${i}"><circle r="20" fill="${MVC[i]}"/><path d="M-20 0h40" stroke="#0c0b12" stroke-width="3"/><circle cx="-7" cy="-8" r="5" fill="#fff" opacity=".35"/></g></g>`).join('');
+ const bl=[60,150,240].map((x,i)=>`<g transform="translate(${x},0)"><path d="M0 0V56" stroke="#6d6a86" stroke-width="3"/><g class="bb" id="bb${i}" onclick="mvGo(3,${i})"><rect x="-8" y="52" width="16" height="12" rx="2" fill="#ffb23d"/><circle cy="100" r="36" fill="${MVC[i]}"/><ellipse cx="-12" cy="86" rx="8" ry="13" fill="#fff" opacity=".35"/><path d="M-36 100a36 36 0 0 1 72 0" fill="none" stroke="#0c0b12" stroke-opacity=".25" stroke-width="3"/></g></g>`).join('');
+ const S=[
+ `<svg viewBox="0 0 300 260" class="mvs"><g transform="translate(150,95)"><circle r="78" fill="#efece6"/><circle r="62" fill="#8a63ff"/><circle r="46" fill="#efece6"/><circle r="30" fill="#ff4fa3"/><circle r="14" fill="#0c0b12"/><circle r="5" fill="#ffb23d"/></g><g transform="translate(150,232)"><circle id="sb" r="15" fill="#efece6" stroke="#3de0ff" stroke-width="3"/></g><g id="sp"></g></svg>`,
+ `<svg viewBox="0 0 300 260" class="mvs"><rect x="4" y="4" width="292" height="252" rx="14" fill="none" stroke="#3a3850" stroke-width="4"/><g id="cl"><rect x="147" y="-300" width="6" height="330" fill="#6d6a86"/><path d="M128 30h44l-6 14h-32z" fill="#efece6"/><path d="M134 44l-12 24M166 44l12 24" stroke="#efece6" stroke-width="6" fill="none" stroke-linecap="round"/></g>${cp}</svg>`,
+ `<svg viewBox="0 0 300 200" class="mvs"><path d="M0 4h300" stroke="#3a3850" stroke-width="5"/>${bl}</svg>`,
+ `<svg viewBox="0 0 300 260" class="mvs"><path d="M0 252h300" stroke="#3a3850" stroke-width="5"/><g id="rk"><path d="M150 120c14 14 16 50 16 90h-32c0-40 2-76 16-90z" fill="#ff4fa3"/><path d="M134 200l-14 22h14zM166 200l14 22h-14z" fill="#8a63ff"/><circle cx="150" cy="170" r="8" fill="#efece6"/><rect x="146" y="210" width="8" height="38" fill="#ffb23d"/></g><path d="M150 248q22 4 40 2" stroke="#ffb23d" stroke-width="2" fill="none" stroke-dasharray="3 3"/><circle id="fz" cx="190" cy="250" r="5" fill="#ffb23d" opacity="0"/><g id="bs"></g></svg>`,
+ `<div class="scw" style="margin-top:14px"><div class="scp">?</div></div>`][d-1];
+ return`<div class="mvg" id="mvg">${S}</div>${d==3?'<p class="mvp">Выбери шар</p>':`<button class="btn" id="mvb" onclick="mvGo(${d})">${MVB[d-1]}</button>`}`}
+function bonH(){return XH.mvBonus?`<small class="xk" style="margin-top:6px">БОНУС ЗА ВСЕ 5 ДНЕЙ</small>`+prizeH({k:'disc',pct:XH.mvPct,code:XH.mvBonus}):''}
+function mvOpen(d){window.xsh='mv';const T=XH.mvDay;if(!d)d=Math.min(5,Math.max(1,T));mvSel=d;const pl=XH.mv&&XH.mv[d];let body;
+ if(pl)body=prizeH(pl.p)+(XH.test?'':'<small class="xp">Новая игра завтра.</small>');
+ else if(!XH.test&&d>T)body=`<div class="we">Откроется ${MVD[d-1]}. Приходи.</div>`;
+ else if(!XH.test&&d<T)body='<div class="we">Этот день прошёл.</div>';
+ else body=mvScene(d);
+ xhOpen(`<small class="xk">HOOD · 5 ДНЕЙ</small><h1>Движ дня</h1><p class="xp">Каждый день своя игра, один заход в день. Приз выпадает случайно: скидка, стикер или пусто. Сыграй все 5 дней и получи бонус.</p>${mvTabs()}<div class="mvb"><h2 class="mvh">${MVN[d-1]}</h2>${body}<div id="mvx"></div></div>${bonH()}`)}
+async function mvGo(d,pk){if(mvBusy)return;mvBusy=1;const b=$('#mvb');if(b)b.remove();const hp=document.querySelector('.mvp');if(hp)hp.remove();
+ const r=await xapi({mv:'play',d});if(r.error){mvBusy=0;toast(r.error);return mvOpen(d)}
+ if(r.again){mvBusy=0;await xhLoad();return mvOpen(d)}
+ let nb=0;if(!r.preview){XH.mv=XH.mv||{};XH.mv[d]={p:r.prize,t:r.tier};if(r.prize.k=='sticker'&&!r.prize.dup)XH.stickers=[...XH.stickers,r.prize.id];if(r.prize.code)XH.codes=[{c:r.prize.code,k:'mv',p:r.prize.pct},...XH.codes];if(r.bonus&&!XH.mvBonus){XH.mvBonus=r.bonus;XH.codes=[{c:r.bonus,k:'mvall',p:XH.mvPct},...XH.codes];nb=1}}
+ try{await [mvSnow,mvClaw,mvBauble,mvRocket,mvScratch][d-1](r,pk)}catch(e){}
+ mvBusy=0;const x=$('#mvx');if(!x)return;x.innerHTML=prizeH(r.prize)+(nb?'<small class="xk" style="margin-top:10px">БОНУС ЗА ВСЕ 5 ДНЕЙ</small>'+prizeH({k:'disc',pct:XH.mvPct,code:XH.mvBonus}):'')+(XH.test?'<small class="xp">Тест: можно играть снова, выбери день сверху.</small>':'');const t=document.querySelector('.mvt');if(t)t.outerHTML=mvTabs();if(tab=='home')render()}
+async function mvSnow(r){const sb=$('#sb'),ang=Math.random()*6.28,dist=[105,54,38,22,3][r.tier];const dx=Math.cos(ang)*dist,dy=95-232+Math.sin(ang)*dist;
+ await an(sb,[{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-30}px) scale(.8)`,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.5)`}],900,{easing:'cubic-bezier(.2,.7,.4,1)'});
+ const sp=$('#sp');if(!sp)return;const cx=150+dx,cy=232+dy;sp.innerHTML=Array.from({length:10},(_,i)=>`<circle class="spl" cx="${cx}" cy="${cy}" r="3" fill="#efece6"/>`).join('');
+ await Promise.all([...sp.children].map((c,i)=>an(c,[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(i*.63)*26}px,${Math.sin(i*.63)*26}px)`,opacity:0}],500)));
+ if(r.tier==0)await slp(150)}
+async function mvClaw(r){const i=Math.floor(Math.random()*5),X=[45,98,150,202,255][i],cl=$('#cl'),cp=$('#cp'+i);
+ await an(cl,[{transform:'translate(0,0)'},{transform:`translate(${X-150}px,0)`}],800);
+ await an(cl,[{transform:`translate(${X-150}px,0)`},{transform:`translate(${X-150}px,130px)`}],700);await slp(200);
+ if(r.tier>0){await Promise.all([an(cl,[{transform:`translate(${X-150}px,130px)`},{transform:`translate(${X-150}px,0)`}],900),an(cp,[{transform:'translate(0,0)'},{transform:'translate(0,-130px)'}],900)]);
+  await an(cp,[{transform:'translate(0,-130px) scale(1)',opacity:1},{transform:'translate(0,-130px) scale(2.2)',opacity:0}],500)}
+ else{await an(cl,[{transform:`translate(${X-150}px,130px)`},{transform:`translate(${X-150}px,70px)`,offset:.4},{transform:`translate(${X-150}px,0)`}],900);await an(cp,[{transform:'rotate(0)'},{transform:'rotate(-14deg)'},{transform:'rotate(10deg)'},{transform:'rotate(0)'}],400)}}
+async function mvBauble(r,pk){pk=+pk||0;const e=$('#bb'+pk);[0,1,2].forEach(i=>{if(i!=pk)$('#bb'+i).style.opacity=.2;$('#bb'+i).style.pointerEvents='none'});
+ await an(e,[{transform:'rotate(0)'},{transform:'rotate(14deg)'},{transform:'rotate(-14deg)'},{transform:'rotate(10deg)'},{transform:'rotate(-10deg)'},{transform:'rotate(0)'}],700);
+ e.style.transformOrigin='50% 50%';await an(e,[{transform:'scale(1)',opacity:1},{transform:'scale(1.8)',opacity:0}],450)}
+async function mvRocket(r){const fz=$('#fz'),rk=$('#rk'),bs=$('#bs');
+ await an(fz,[{opacity:0},{opacity:1}],120);await an(fz,[{transform:'translate(0,0)'},{transform:'translate(-40px,-18px)'}],650);
+ await an(rk,[{transform:'translate(0,0)'},{transform:'translate(0,-8px)'},{transform:'translate(0,-230px)'}],800,{easing:'ease-in'});
+ const n=8+r.tier*7,R=40+r.tier*14;bs.innerHTML=Array.from({length:n},(_,i)=>`<circle cx="150" cy="70" r="${r.tier?4:3}" fill="${r.tier?MVC[i%5]:'#6d6a86'}"/>`).join('');
+ await Promise.all([...bs.children].map((c,i)=>{const a=i/n*6.283,k=r.tier?1:.5;return an(c,[{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*R*k}px,${Math.sin(a)*R*k+(r.tier?0:10)}px)`,opacity:.9,offset:.6},{transform:`translate(${Math.cos(a)*R*k*1.1}px,${Math.sin(a)*R*k*1.1+30}px)`,opacity:0}],900,{easing:'ease-out'})}))}
+function mvScratch(r){return new Promise(res=>{const g=$('#mvg');g.innerHTML=`<div class="scw" style="margin-top:14px"><div class="scp">${mvLbl(r.tier)}</div><canvas id="scc" width="280" height="140"></canvas></div><p class="mvp">Сотри защитный слой</p>`;
+ const c=$('#scc'),x=c.getContext('2d'),gr=x.createLinearGradient(0,0,280,140);gr.addColorStop(0,'#9b97b3');gr.addColorStop(.5,'#d9d6e6');gr.addColorStop(1,'#8a86a3');x.fillStyle=gr;x.fillRect(0,0,280,140);x.fillStyle='#4a4763';x.font='800 20px sans-serif';x.textAlign='center';for(let i=0;i<4;i++)x.fillText('HOOD 2027 · СОТРИ',140,24+i*34);
+ let dn=0,dw=0;const pos=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*280/b.width,(e.clientY-b.top)*140/b.height]};
+ const sc=e=>{if(!dw||dn)return;const[px,py]=pos(e);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(px,py,17,0,6.283);x.fill()};
+ const chk=()=>{const d=x.getImageData(0,0,280,140).data;let t=0;for(let i=3;i<d.length;i+=64)if(d[i]<20)t++;if(t/(d.length/64)>.42&&!dn){dn=1;an(c,[{opacity:1},{opacity:0}],350).then(()=>res())}};
+ c.onpointerdown=e=>{dw=1;c.setPointerCapture(e.pointerId);sc(e)};c.onpointermove=sc;c.onpointerup=()=>{dw=0;chk()}})}
 async function xhDel(id){const r=await xapi({a:'wall_del',id});if(r.error)return toast(r.error);XH.wall=XH.wall.filter(t=>t.i!=id);xhWall()}
 function xhSend(c,p){openT('https://t.me/'+MGR+'?text='+encodeURIComponent(`Привет! Мой код HOOD: ${c} (-${p}%)`))}
 function prizeH(p){if(p.k=='disc')return`<div class="pz"><div class="pcd">-${p.pct}%</div><b>Скидка на заказ</b><div class="code">${p.code}</div><small>Действует до 31 января. Покажи код менеджеру при заказе.</small><button class="btn" onclick="xhSend('${p.code}',${p.pct})">Написать менеджеру</button></div>`;
  if(p.k=='sticker')return`<div class="pz pst">${xst(p.id,120)}<b>${p.dup?'Такой стикер уже есть':'Новый стикер'}</b><small>Коллекция: ${new Set(XH.stickers).size}/${XH.nst}</small></div>`;
- return`<div class="pz"><div class="pcd z">ПУСТО</div><small>Ящик пустой. Завтра повезёт.</small></div>`}
+ return`<div class="pz"><div class="pcd z">ПУСТО</div><small>Пусто. Завтра повезёт.</small></div>`}
 function xhBox(){window.xsh='box';const b=XH.box,cd=XH.codes||[];xhOpen(`<small class="xk">HOOD · ЛУТ-БОКС</small><h1>Лут-бокс</h1><p class="xp">Один ящик в день: скидка, стикер в коллекцию или пустота.</p><div class="bx" id="bx">${b?prizeH(b)+(XH.test?'':'<small class="xp">Следующий ящик завтра.</small>'):crate()+(XH.closed?`<div class="bn r">${XH.closed}</div>`:'<button class="btn" onclick="xhOpenBox()">Открыть</button>')}</div><div class="sec"><h2>Коллекция ${new Set(XH.stickers).size}/${XH.nst}</h2></div><div class="cg">${[...Array(XH.nst).keys()].map(i=>xst(i,64,XH.stickers.includes(i))).join('')}</div>${cd.length?`<div class="sec"><h2>Мои коды</h2></div>${cd.map(c=>`<div class="cr"><b>${c.c}</b><span>-${c.p}% · ${c.k=='drop'?'дроп':'ящик'}</span><a onclick="xhSend('${c.c}',${c.p})">ПОКАЗАТЬ ›</a></div>`).join('')}`:''}`)}
 async function xhOpenBox(){const c=$('#cr');c.classList.remove('idle');c.classList.add('shake');const bt=$('#bx .btn');if(bt)bt.remove();const [r]=await Promise.all([xapi({box:'open'}),new Promise(z=>setTimeout(z,1000))]);if(r.error){c.classList.remove('shake');toast(r.error);return xhBox()}
  c.classList.remove('shake');c.classList.add('op');await new Promise(z=>setTimeout(z,550));const p=r.prize;if(!r.preview){XH.box=p;if(p.k=='sticker'&&!p.dup)XH.stickers=[...XH.stickers,p.id];if(p.code)XH.codes=[{c:p.code,k:'box',p:p.pct},...XH.codes]}

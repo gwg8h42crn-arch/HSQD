@@ -9,6 +9,8 @@ const DROP_WIN_MIN=30;                            // сколько минут �
 const DROP_PCT=10;                                // скидка за дроп, %
 const CODES_UNTIL=Date.UTC(2027,0,31,22,59,59);   // коды действуют до 31 января 2027
 const BOX=[{k:'disc',pct:5,w:12},{k:'disc',pct:10,w:3},{k:'sticker',w:65},{k:'none',w:20}];   // лут-бокс, веса
+const MV_W=[[24,46,24,6,0],[22,42,26,8,2],[20,40,28,9,3],[16,36,32,11,5],[14,32,34,13,7]];   // «Движ дня»: веса по дням [пусто, стикер, -5%, -10%, -15%]
+const MV_PCT=[0,0,5,10,15],MV_BONUS=10;           // бонус -10% тому, кто сыграл во все 5 дней
 const STICKERS=8;                                  // сколько стикеров в коллекции (рисует клиент)
 const TAG_MIN=2,TAG_MAX=18,WALL_KEEP=80,WALL_SHOW=48,COLORS=5;
 /* ================================ */
@@ -25,6 +27,7 @@ const BAD=/https?:|t\.me|www\.|@|\.(com|ru|de|net|org|me|io)\b/i;
 const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=async()=>{for(let k=0;k<8;k++){let c='HOOD-';for(let i=0;i<5;i++)c+=AL[crypto.randomInt(AL.length)];if(!(await L.hget('xhc',c)))return c}throw new Error('Не удалось создать код')};
 const wallList=async()=>((await L.redis(['LRANGE','wall',0,WALL_KEEP-1]))||[]).map(s=>{try{return JSON.parse(s)}catch(e){return null}}).filter(Boolean);
+const wi=a=>{const t=a.reduce((s,x)=>s+x,0);let p=crypto.randomInt(t);for(let i=0;i<a.length;i++){if(p<a[i])return i;p-=a[i]}return a.length-1};
 const wght=a=>{const t=a.reduce((s,x)=>s+x.w,0);let p=crypto.randomInt(t);for(const x of a){if(p<x.w)return x;p-=x.w}return a[a.length-1]};
 module.exports=async(req,res)=>{res.setHeader('Cache-Control','no-store');
 try{const u=L.auth(req),adm=!!(u&&L.isAdmin(u.id));const now=Date.now();
@@ -63,6 +66,20 @@ try{const u=L.auth(req),adm=!!(u&&L.isAdmin(u.id));const now=Date.now();
   else prize={k:'none'};
   if(live){r.bd=day;r.bx=prize;await save()}
   return res.json({prize,preview:!live,got:(r.st||[]).length})}
+ // ---- «Движ дня»: своя игра на каждый день, один раз в день
+if(req.method=='POST'&&b.mv=='play'){if(closed)return res.status(400).json({error:closed});
+  const today=Math.round((ymdNum(now)-startUtc())/864e5)+1;let d=today;
+  if(!live)d=Math.min(DAYS_N,Math.max(1,Math.trunc(+b.d)||Math.min(DAYS_N,Math.max(1,today))));
+  else if(today<1||today>DAYS_N)return res.status(400).json({error:'Сегодня движа нет'});
+  r.mv=r.mv||{};
+  if(live&&r.mv[d])return res.json({prize:r.mv[d].p,tier:r.mv[d].t,again:true,bonus:r.mvb||null});
+  const tier=wi(MV_W[d-1]);let prize;
+  if(tier>=2){const pct=MV_PCT[tier];prize={k:'disc',pct};prize.code=live?await mkCode('mv'+d,pct):'HOOD-TEST3'}
+  else if(tier==1){const have=new Set(r.st||[]),free=[...Array(STICKERS).keys()].filter(i=>!have.has(i)),pool=free.length?free:[...Array(STICKERS).keys()];const id=pool[crypto.randomInt(pool.length)];prize={k:'sticker',id,dup:have.has(id)};if(live&&!prize.dup)r.st=[...(r.st||[]),id]}
+  else prize={k:'none'};
+  let bonus=null;
+  if(live){r.mv[d]={p:prize,t:tier};if(Object.keys(r.mv).length>=DAYS_N&&!r.mvb){r.mvb=await mkCode('mvall',MV_BONUS)}bonus=r.mvb||null;await save()}
+  return res.json({prize,tier,preview:!live,bonus,pct:bonus?MV_BONUS:0})}
  // ---- ночной дроп
  if(req.method=='POST'&&b.drop=='claim'){if(closed)return res.status(400).json({error:closed});
   const ds=dropState(now);
@@ -73,6 +90,6 @@ try{const u=L.auth(req),adm=!!(u&&L.isAdmin(u.id));const now=Date.now();
  // ---- GET: состояние
  const wall=(await wallList()).slice(0,WALL_SHOW);
  res.json({visible:true,admin:adm,mode,test:!live,state:st,serverNow:now,day,dropAt:DROP_AT,dropWin:DROP_WIN_MIN*6e4,dropPct:DROP_PCT,
-  wall,tagDone:live&&r.td==day,box:live&&r.bd==day&&r.bx?r.bx:null,stickers:r.st||[],nst:STICKERS,codes:r.cd||[],dropCode:r.dc||null,
+  wall,tagDone:live&&r.td==day,box:live&&r.bd==day&&r.bx?r.bx:null,stickers:r.st||[],nst:STICKERS,mv:live?Object.fromEntries(Object.entries(r.mv||{}).map(([k,v])=>[k,{p:v.p,t:v.t}])):{},mvDay:Math.round((ymdNum(now)-startUtc())/864e5)+1,mvBonus:r.mvb||null,mvPct:MV_BONUS,start:START,codes:r.cd||[],dropCode:r.dc||null,
   until:CODES_UNTIL,closed})
 }catch(e){res.status(500).json({error:String(e.message||e)})}};
