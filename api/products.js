@@ -23,6 +23,7 @@ p.s=Math.max(0,Math.floor(+x.s)||0)}
 else if(b.save){const x=b.save;let p=x.k&&ps.find(q=>q.k==x.k);if(!p){p={k:'n'+Date.now().toString(36)};ps.push(p)}
 Object.assign(p,{b:String(x.b||'').slice(0,20).toUpperCase()||'ELFLIQ',n:String(x.n||'').slice(0,60),s:Math.max(0,Math.floor(+x.s)||0),p:+x.p||15,v:String(x.v==null?'':x.v).slice(0,12),h:x.h?1:0});
 if(/^#[0-9a-f]{6}$/i.test(x.c||''))p.c=x.c;
+if(b.clearimg&&p.k){await L.redis(['DEL','img:'+p.k]);delete p.u}
 if(b.image&&String(b.image).length<950000&&/^data:image\/(png|webp);base64,/.test(b.image)){await L.redis(['SET','img:'+p.k,b.image]);p.u=Date.now()}}
 await L.set('products',ps);
 const chk=await L.get('products');if(!chk||chk.length!==ps.length)throw new Error('База не подтвердила сохранение');
